@@ -9,27 +9,11 @@ export type MenuCommand =
   | 'menu:about'
   | 'menu:start-focus'
 
-export interface UpdaterState {
-  configured: boolean
-  status: 'disabled' | 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'downloaded' | 'error'
-  currentVersion: string
-  availableVersion?: string
-  percent?: number
-  error?: string
-}
-
 declare global {
   interface Window {
     desktop?: {
       platform: string
       isDesktop: true
-      /**
-       * True when a native menu already carries Ctrl+K. Electron's menu did, so
-       * the renderer had to stand down or one keypress ran both handlers and the
-       * palette opened and closed in the same tick. Tauri has no such menu, so
-       * it leaves this unset and the renderer keeps the binding.
-       */
-      menuOwnsCommandPalette?: boolean
       app: {
         getInfo: () => Promise<{ version: string; packaged: boolean; platform: string }>
       }
@@ -46,13 +30,6 @@ declare global {
         save: (payload: string, reason?: 'manual' | 'before-restore' | 'automatic') => Promise<{ name: string; createdAt: number; size: number }>
         read: (name: string) => Promise<string>
       }
-      updater: {
-        getState: () => Promise<UpdaterState>
-        check: () => Promise<UpdaterState>
-        download: () => Promise<UpdaterState>
-        install: () => Promise<void>
-        onStatus: (handler: (state: UpdaterState) => void) => () => void
-      }
       /** window controls for the custom title bar */
       window?: {
         minimise: () => void
@@ -68,7 +45,6 @@ declare global {
         close: () => Promise<boolean>
         isOpen: () => Promise<boolean>
       }
-      setTheme?: (theme: 'light' | 'dark' | 'system') => void
       /** returns an unsubscribe function */
       onMenuCommand?: (handler: (command: MenuCommand) => void) => () => void
     }

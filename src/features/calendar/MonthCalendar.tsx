@@ -15,7 +15,7 @@ import { isTaskDone } from '@/lib/stats'
 import { useTasksStore } from '@/stores/tasks'
 import { useUiStore } from '@/stores/ui'
 import { cn } from '@/lib/cn'
-import { faNum } from '@/lib/fa'
+import { faNum, faOutOf } from '@/lib/fa'
 
 export function MonthCalendar({ anchor }: { anchor: Date }) {
   const grid = useMemo(() => monthGrid(anchor), [anchor])
@@ -169,14 +169,14 @@ export function MonthCalendar({ anchor }: { anchor: Date }) {
                   <span className="mt-auto flex items-center gap-0.5">
                     <span
                       className={cn(
-                        'h-1.5 w-1.5 ',
+                        'hidden h-1.5 w-1.5 sm:block',
                         doneCount === occ.length
                           ? 'bg-success shadow-[0_0_5px_-1px_var(--c-success)]'
                           : 'bg-turq shadow-[0_0_5px_-1px_var(--c-turq)]',
                       )}
                     />
-                    <span className="text-[10px] tabular-nums text-faint">
-                      {faNum(doneCount)}/{faNum(occ.length)}
+                    <span className="whitespace-nowrap text-[10px] tabular-nums text-faint">
+                      {faOutOf(doneCount, occ.length)}
                     </span>
                   </span>
                 )}

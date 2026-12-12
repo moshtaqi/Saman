@@ -27,13 +27,7 @@ export function useGlobalShortcuts() {
       const typing = isTypingTarget(e.target)
       const overlay = anyOverlayOpen(ui)
 
-      // Stand down only where a native menu already carries CmdOrCtrl+K: binding
-      // it in both places means one keypress runs both handlers, so the menu
-      // opens the palette and this toggle closes it again in the same tick.
-      // Asking whether a menu owns the key, rather than whether this is a
-      // desktop build, keeps the shortcut working on hosts that have no menu.
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        if (window.desktop?.menuOwnsCommandPalette) return
         e.preventDefault()
         ui.setSearchOpen(false)
         ui.setCommandOpen(!ui.commandOpen)

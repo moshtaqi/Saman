@@ -44,7 +44,7 @@ export function Stamp({
     <span
       className={cn(
         'pointer-events-none relative inline-flex shrink-0 select-none items-center justify-center',
-        'border-2 font-black uppercase tracking-[0.06em]',
+        'border-2 font-black [text-shadow:none]',
         size === 'sm' ? 'px-1.5 py-0.5 text-[10px]' : 'border-4 px-4 py-1.5 text-lg',
         TONES[tone],
         animate && 'motion-safe:[animation:stamp-hit_0.34s_var(--ease-snap)_both]',

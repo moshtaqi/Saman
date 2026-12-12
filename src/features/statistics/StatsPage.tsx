@@ -21,7 +21,7 @@ export function StatsPage() {
   const maxMonth = Math.max(60, ...monthBars.map((d) => d.minutes))
 
   return (
-    <div className="neo-page max-w-5xl">
+    <div className="neo-page">
       <header className="mb-6">
         <h1 className="text-xl font-extrabold md:text-2xl">آمار</h1>
         <p className="mt-1 text-sm text-faint">نمای کلی بهره‌وری تو</p>
@@ -35,7 +35,7 @@ export function StatsPage() {
       </section>
 
       <section aria-label="روند هفتگی" className="mt-5 bg-card p-5 shadow-card">
-        <h2 className="mb-4 text-sm font-bold">تمرکز روزهای اخیر</h2>
+        <h2 className="mb-4 text-sm font-bold">تمرکز روزهای اخیر <span className="font-medium text-faint">(دقیقه)</span></h2>
         <BarChart
           data={weekBars.map((d) => ({
             key: d.key,
@@ -48,7 +48,16 @@ export function StatsPage() {
 
       <section aria-label="روند ماهانه" className="mt-5 bg-card p-5 shadow-card">
         <h2 className="mb-4 text-sm font-bold">۳۰ روز گذشته</h2>
-        <BarChart data={monthBars.map((d) => ({ key: d.key, value: d.minutes }))} max={maxMonth} thin />
+        <BarChart
+          data={monthBars.map((d, i) => ({
+            key: d.key,
+            value: d.minutes,
+            // every seventh day back from today carries its date
+            label: (monthBars.length - 1 - i) % 7 === 0 ? formatShort(d.key) : undefined,
+          }))}
+          max={maxMonth}
+          thin
+        />
       </section>
 
       <section aria-label="کارها" className="mt-5 grid gap-3 md:grid-cols-3">
@@ -100,28 +109,31 @@ function BarChart({
   }
 
   return (
-    <div className={cn('flex items-end justify-between gap-1', thin ? 'h-28' : 'h-40')} role="img" aria-label="نمودار میله‌ای تمرکز روزانه">
+    <div className={cn('flex items-end justify-between gap-1', thin ? 'h-32' : 'h-44')} role="img" aria-label={`تمرکز روزانه: ${data.filter((d) => d.value > 0).map((d) => `${formatShort(d.key)} ${durationLabel(d.value)}`).join('، ')}`}>
       {data.map((d) => {
         const h = Math.max(2, (d.value / max) * 100)
         const isToday = d.key === today
         return (
           <div key={d.key} className="group relative flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-            <span className="pointer-events-none absolute -top-1 z-10 hidden border-2 border-black bg-ink px-2 py-0.5 text-[10px] font-black text-app group-hover:block">
-              {durationLabel(Math.round(d.value))}
-            </span>
+            {thin ? (
+              <span className="pointer-events-none absolute -top-1 z-10 hidden whitespace-nowrap border-2 border-black bg-ink px-2 py-0.5 text-[10px] font-black text-app group-hover:block">
+                {formatShort(d.key)} · {durationLabel(d.value)}
+              </span>
+            ) : (
+              <span className={cn('text-[11px] font-black tabular-nums', isToday ? 'text-accent-strong' : 'text-ink-2')}>
+                {d.value > 0 ? faNum(Math.round(d.value)) : '—'}
+              </span>
+            )}
             <div
               className={cn(
                 'w-full origin-bottom border-2 border-black transition-colors duration-150',
                 isToday ? 'bg-accent' : 'bg-accent/40 group-hover:bg-accent',
               )}
-              style={{ height: `${h}%` }}
+              style={{ height: `${h}%`, minHeight: 2 }}
             />
-            {!thin && (
-              <span className={cn('text-[10px]', isToday ? 'font-bold text-accent-strong' : 'text-faint')}>
-                {d.label ?? ''}
-              </span>
-            )}
-            <span className="sr-only">{formatShort(d.key)}</span>
+            <span className={cn('h-4 whitespace-nowrap text-[10px]', thin && 'w-0 overflow-visible [direction:ltr]', isToday ? 'font-bold text-accent-strong' : 'text-faint')}>
+              {thin ? <span dir="rtl" className="inline-block -translate-x-1/2">{d.label}</span> : d.label}
+            </span>
           </div>
         )
       })}

@@ -6,6 +6,7 @@ import { durationLabel, faNum } from '@/lib/fa'
 import { formatFull, nowTime } from '@/lib/date/service'
 import { useSessionsStore } from '@/stores/sessions'
 import { usePomodoroStore, PHASE_LABELS } from '@/stores/pomodoro'
+import { useTasksStore } from '@/stores/tasks'
 import { useUiStore } from '@/stores/ui'
 import { IconTarget } from '@/components/icons'
 
@@ -14,6 +15,7 @@ export function FocusPage() {
   const sessions = useSessionsStore((s) => s.sessions)
   const setFocusModeOpen = useUiStore((s) => s.setFocusModeOpen)
   const phase = usePomodoroStore((s) => s.phase)
+  const tasks = useTasksStore((s) => s.tasks)
 
   const todaySessions = useMemo(() => {
     const start = new Date()
@@ -27,7 +29,7 @@ export function FocusPage() {
   const poms = todaySessions.filter((s) => s.mode === 'focus' && s.completed).length
 
   return (
-    <div className="neo-page flex h-full max-w-4xl flex-col">
+    <div className="neo-page flex h-full flex-col">
       <header className="mb-6 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold md:text-2xl">تمرکز</h1>
@@ -65,11 +67,12 @@ export function FocusPage() {
                   <li key={s.id} className="flex items-center gap-2.5 bg-app px-3 py-2 text-xs">
                     <span aria-hidden className="h-3 w-3 border border-line-strong bg-accent" />
                     <span className="font-medium">{PHASE_LABELS[s.mode === 'focus' ? 'focus' : s.mode === 'shortBreak' ? 'shortBreak' : 'longBreak']}</span>
+                    {s.taskId && tasks[s.taskId] && <span className="min-w-0 truncate text-faint">{tasks[s.taskId].title}</span>}
                     {!s.completed && <span className="bg-turq-soft px-1.5 text-[10px] text-turq">نیمه‌کاره</span>}
                     <span className="ms-auto tabular-nums text-faint">
                       {faNum(new Date(s.startedAt).toTimeString().slice(0, 5))}
                     </span>
-                    <span className="tabular-nums font-semibold">{faNum(Math.round(s.durationSec / 60))}′</span>
+                    <span className="tabular-nums font-semibold">{durationLabel(s.durationSec / 60)}</span>
                   </li>
                 ))}
               </ul>

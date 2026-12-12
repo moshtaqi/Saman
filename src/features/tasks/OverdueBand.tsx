@@ -75,14 +75,15 @@ export function OverdueBand({ tasks, today }: { tasks: Task[]; today: DateKey })
               aria-label={`انجام ${task.title}`}
               className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-line-strong hover:bg-accent hover:text-accent-ink"
             >
-              <IconCheck width={13} height={13} strokeWidth={3} />
+              {/* empty until pressed: a tick here read as already done */}
+              <IconCheck width={13} height={13} strokeWidth={3} className="opacity-0 group-hover:opacity-40 group-focus-within:opacity-40" />
             </button>
 
             <p className="min-w-0 flex-1 truncate text-sm font-black">{task.title}</p>
 
             <span className="shrink-0 text-[10px] font-bold text-danger">{formatShort(task.date)}</span>
 
-            <span className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
               <button
                 onClick={() => updateTask(task.id, { date: today })}
                 className="border border-line-strong px-2 py-1 text-[10px] font-black hover:bg-accent hover:text-accent-ink"

@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Saman Persian Planner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.saman.persianplanner",
   "build": {
     "frontendDist": "../dist",
@@ -51,7 +51,9 @@
       "nsis": {
         "installMode": "currentUser",
         "displayLanguageSelector": false,
-        "installerIcon": "icons/icon.ico"
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp"
       }
     }
   }

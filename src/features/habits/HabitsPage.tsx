@@ -62,7 +62,7 @@ export function HabitsPage() {
   }
 
   return (
-    <div className="neo-page max-w-4xl">
+    <div className="neo-page">
       <header className="mb-6">
         <h1 className="text-xl font-extrabold md:text-2xl">عادت‌ها</h1>
         <p className="mt-1 text-sm text-faint">پیوستگی کوچک، تغییر بزرگ</p>

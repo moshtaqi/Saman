@@ -1,10 +1,8 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
-Native Windows desktop (Electron); the renderer is a local React interface, not a hosted web product.
+Native Windows desktop (Tauri 2: a Rust shell around WebView2). The interface is local React, not a hosted web product.
 
 ## Users
 
@@ -24,25 +22,23 @@ The product is used repeatedly throughout the day on a personal Windows computer
 
 ## Capabilities and Constraints
 
-- Preserve every existing route, workflow, keyboard shortcut, local persistence boundary, and Electron desktop capability.
+- Preserve every existing route, workflow, keyboard shortcut, local persistence boundary, and desktop capability.
 - Jalali dates remain canonical; Gregorian display is optional and Iranian event data remains refreshable with a validated offline fallback.
-- The application remains React, TypeScript, Vite, Tailwind CSS, Zustand, and Electron.
-- Windows packaging includes installer and portable builds. Public releases require Authenticode signing and a configured HTTPS update feed.
-- The redesign may replace the entire visual system but must not remove or obscure familiar planner affordances, task state, or calendar meaning.
+- Built with React, TypeScript, Vite, Tailwind CSS, Zustand and Tauri.
 - The interface must remain responsive for narrow windows and usable without network access.
 
 ## Brand Commitments
 
 - Product name: سامان / Saman Persian Planner.
 - Persian is the primary interface language and RTL is the primary reading direction.
-- Dark neo-brutalism is the binding visual direction for the replacement identity.
-- The existing geometric droplet mark may be redrawn in the new system but must remain recognizable.
+- Dark neo-brutalism is the visual direction; see `DESIGN.md`.
+- The geometric droplet is the product mark.
 
 ## Evidence on Hand
 
 - Working application and product copy under `src/`.
 - Existing geometric icon at `public/icon.svg`.
-- Bundled and refreshable Iranian calendar data under `src/lib/holidays/` and `electron/calendar-*`.
+- Bundled and refreshable Iranian calendar data under `src/lib/holidays/` and `src-tauri/src/calendar.rs`.
 - No testimonials, commercial claims, customer logos, or external brand assets are available and none should be invented.
 
 ## Product Principles

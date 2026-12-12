@@ -7,13 +7,10 @@ import { APP_VERSION } from '@/version'
 import { usePomodoroStore } from '@/stores/pomodoro'
 
 /**
- * Connects the native Windows menu to the app. Without this the menu items are
- * inert and the only way to reach quick-add or search is the in-page shortcut,
- * which is not discoverable from the menu bar every other desktop app has.
+ * Connects the tray menu to the app and hands the shell its preferences.
  */
 export function useDesktopIntegration() {
   const navigate = useNavigate()
-  const theme = useSettingsStore((s) => s.theme)
   const minimizeToTray = useSettingsStore((s) => s.minimizeToTray)
   const launchAtLogin = useSettingsStore((s) => s.launchAtLogin)
 
@@ -53,11 +50,6 @@ export function useDesktopIntegration() {
     })
     return off
   }, [navigate])
-
-  // mirror the theme so the next launch opens on the right background colour
-  useEffect(() => {
-    window.desktop?.setTheme?.(theme)
-  }, [theme])
 
   useEffect(() => {
     void window.desktop?.preferences.setRuntime({ minimizeToTray, launchAtLogin }).catch(() => {

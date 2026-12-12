@@ -122,8 +122,9 @@
 
   /* the ring has to survive on a light panel too, so panels re-point it */
   --c-focus-ring: var(--c-bone);
-  --s-card: 0 0 0 2px var(--c-line-strong);
-  --s-pop: 8px 8px 0 #000, 0 0 0 2px var(--c-line-strong);
+  /* shadows only: every frame draws its own border, so lines stay one weight */
+  --s-card: 5px 5px 0 #000;
+  --s-pop: 8px 8px 0 #000;
   color-scheme: dark;
 }
 

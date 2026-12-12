@@ -9,6 +9,11 @@ export function faNumPad(value: number): string {
   return faNum(String(value).padStart(2, '0'))
 }
 
+/** «۳ از ۷». A slash between two numbers flips in right-to-left text and reads as 7/3. */
+export function faOutOf(part: number, whole: number): string {
+  return `${faNum(part)} از ${faNum(whole)}`
+}
+
 const ONE_HOUR = 60
 
 /** ۱۵۵ → «۲ ساعت و ۳۵ دقیقه»، ۶۰ → «۱ ساعت»، ۴۰ → «۴۰ دقیقه» */

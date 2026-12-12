@@ -47,7 +47,7 @@ export function CalendarPage() {
   }
 
   return (
-    <div className="neo-page flex h-full max-w-6xl flex-col">
+    <div className="neo-page flex h-full flex-col">
       <header className="mb-5 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold md:text-2xl">تقویم</h1>

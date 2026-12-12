@@ -14,6 +14,6 @@ export default defineConfig({
     alias: { '@': path.resolve(__dirname, 'src') },
   },
   test: {
-    exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**', 'release*/**'],
+    exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**', 'src-tauri/**'],
   },
 })

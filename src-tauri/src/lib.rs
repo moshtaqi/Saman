@@ -7,6 +7,7 @@ use std::sync::Mutex;
 use serde::Serialize;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{TrayIcon, TrayIconBuilder, TrayIconEvent};
+use tauri_plugin_autostart::ManagerExt;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 use prefs::{RuntimePatch, RuntimePreferences};
@@ -50,14 +51,6 @@ struct AppInfo {
     platform: String,
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct UpdaterState {
-    configured: bool,
-    status: String,
-    current_version: String,
-}
-
 // ── commands ────────────────────────────────────────────────────────────────
 
 #[tauri::command]
@@ -86,6 +79,7 @@ fn preferences_set(app: AppHandle, patch: RuntimePatch) -> Result<RuntimePrefere
         return Err(err);
     }
     sync_tray(&app, next.minimize_to_tray);
+    sync_autostart(&app, next.launch_at_login)?;
     Ok(next)
 }
 
@@ -112,18 +106,6 @@ fn backup_save(app: AppHandle, payload: String, reason: Option<String>) -> Resul
 #[tauri::command]
 fn backup_read(app: AppHandle, name: String) -> Result<String, Error> {
     backup::read(&app, name)
-}
-
-/// No release channel is configured, which is exactly what the previous build
-/// reported when `SAMAN_UPDATE_URL` was unset. The settings panel renders this
-/// as «کانال انتشار هنوز پیکربندی نشده است».
-#[tauri::command]
-fn updater_state(app: AppHandle) -> UpdaterState {
-    UpdaterState {
-        configured: false,
-        status: "disabled".into(),
-        current_version: app.package_info().version.to_string(),
-    }
 }
 
 /// The always-on-top timer card.
@@ -280,6 +262,20 @@ fn sync_tray(app: &AppHandle, enabled: bool) {
     }
 }
 
+/// Adds or removes the entry Windows runs at sign-in. A development build never
+/// registers itself: it would leave the machine starting a file in `target/`.
+fn sync_autostart(app: &AppHandle, enabled: bool) -> Result<(), Error> {
+    if cfg!(debug_assertions) {
+        return Ok(());
+    }
+    let launcher = app.autolaunch();
+    let failed = |err: tauri_plugin_autostart::Error| Error::Message(err.to_string());
+    if launcher.is_enabled().map_err(failed)? != enabled {
+        if enabled { launcher.enable() } else { launcher.disable() }.map_err(failed)?;
+    }
+    Ok(())
+}
+
 fn build_tray(app: &AppHandle) -> Result<TrayIcon, tauri::Error> {
     let open = MenuItem::with_id(app, "open", "بازکردن سامان", true, None::<&str>)?;
     let add = MenuItem::with_id(app, "menu:quick-add", "افزودن کار", true, None::<&str>)?;
@@ -330,7 +326,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_autostart::Builder::new().build())
         .manage(TrayState::default())
         .invoke_handler(tauri::generate_handler![
             app_info,
@@ -341,7 +337,6 @@ pub fn run() {
             backup_list,
             backup_save,
             backup_read,
-            updater_state,
             overlay_open,
             overlay_close,
             overlay_is_open,

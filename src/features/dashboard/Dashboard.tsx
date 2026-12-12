@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TaskItem, LEDGER_GRID } from '@/features/tasks/TaskItem'
 import { OverdueBand } from '@/features/tasks/OverdueBand'
-import { faNum } from '@/lib/fa'
+import { faNum, faOutOf } from '@/lib/fa'
 import {
   formatDayOfMonth,
   formatWeekday,
@@ -95,7 +95,7 @@ export function Dashboard() {
   }
 
   return (
-    <div className="dashboard-shell mx-auto w-full max-w-[1280px] p-3 sm:p-5 lg:p-6">
+    <div className="dashboard-shell mx-auto w-full max-w-[1180px] p-4 md:p-6">
       <header className="dashboard-poster paper-panel print-surface relative min-h-[265px] overflow-hidden p-5 sm:p-7">
         <div className="absolute inset-x-0 top-0 h-4" style={{ background: day.band }} aria-hidden />
         <div className="dashboard-poster-grid grid min-h-[205px] items-center gap-5 pt-4 lg:grid-cols-[1fr_1.25fr_220px] lg:[direction:ltr]">
@@ -162,7 +162,7 @@ export function Dashboard() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-line-strong px-4 py-3 sm:px-5">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-black tracking-[-0.035em] sm:text-3xl">کارهای امروز</h2>
-            <span className="border border-line-strong px-2 py-1 text-[11px] font-black tabular-nums">{faNum(doneCount)} / {faNum(occ.length)}</span>
+            <span className="border border-line-strong px-2 py-1 text-[11px] font-black tabular-nums">{faOutOf(doneCount, occ.length)}</span>
           </div>
           <div className="flex items-center gap-2 text-[10px] font-bold">
             <button
@@ -200,7 +200,7 @@ export function Dashboard() {
                     : 'border-line-strong hover:bg-card-2',
                 )}
               >
-                #{tag} <span className="tabular-nums opacity-70">{faNum(count)}</span>
+                #{tag} <span className="ms-1.5 tabular-nums opacity-70">{faNum(count)}</span>
               </button>
             ))}
             {tagFilter && (

@@ -1,7 +1,7 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
-import { faNum } from '@/lib/fa'
+import { faOutOf } from '@/lib/fa'
 import { TitleBar } from './TitleBar'
 import { todayKey } from '@/lib/date/service'
 import { useTasksStore } from '@/stores/tasks'
@@ -117,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <div className="mb-2 flex items-center justify-between text-[11px] font-black">
               <span>وضعیت امروز</span>
-              <span className="tabular-nums">{faNum(done)} / {faNum(todays.length)}</span>
+              <span className="tabular-nums">{faOutOf(done, todays.length)}</span>
             </div>
             {/* the name has to contain what the control visibly reads (WCAG 2.5.3),
                 so the destination is added to that text rather than replacing it */}

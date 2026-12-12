@@ -7,23 +7,14 @@ import {
 import { listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import type { CalendarYearData } from '@/types'
-import type { MenuCommand, UpdaterState } from '@/types/desktop'
+import type { MenuCommand } from '@/types/desktop'
 
 /**
  * Serves `window.desktop` from the Tauri runtime.
  *
- * The whole app talks to the shell through that one object — seven files, one
- * interface — so the move off Electron is a matter of supplying the same shape
- * from a different host. No feature code changes.
- *
- * Two deliberate differences from the Electron preload:
- *
- *   - `menuOwnsCommandPalette` is absent. Electron carried Ctrl+K on its native
- *     menu, so the renderer had to stand down or the key would fire twice and
- *     the palette would open and close in the same tick. There is no native menu
- *     here, so the renderer keeps the binding.
- *   - `updater` reports `disabled`, which is exactly what the Electron build
- *     reported whenever no release channel was configured — and none is.
+ * The whole app talks to the shell through this one object, so everything
+ * native sits behind one interface and the interface itself runs unchanged in a
+ * plain browser, where `window.desktop` is simply absent.
  */
 
 /** Tauri passes command arguments as camelCase and converts them for Rust. */
@@ -31,7 +22,6 @@ function bridge(): NonNullable<Window['desktop']> {
   const appWindow = getCurrentWindow()
 
   return {
-    // the rest of the app compares against Electron's spelling of the platform
     platform: 'win32',
     isDesktop: true,
 
@@ -54,16 +44,6 @@ function bridge(): NonNullable<Window['desktop']> {
       save: (payload: string, reason?: 'manual' | 'before-restore' | 'automatic') =>
         invoke('backup_save', { payload, reason }),
       read: (name: string) => invoke('backup_read', { name }),
-    },
-
-    updater: {
-      getState: () => invoke<UpdaterState>('updater_state'),
-      check: () => invoke<UpdaterState>('updater_state'),
-      download: () => invoke<UpdaterState>('updater_state'),
-      install: async () => {},
-      // nothing ever changes while no channel is configured, so there is no
-      // stream to subscribe to — but the caller still needs an unsubscribe
-      onStatus: () => () => {},
     },
 
     window: {
@@ -95,10 +75,6 @@ function bridge(): NonNullable<Window['desktop']> {
       close: () => invoke<boolean>('overlay_close'),
       isOpen: () => invoke<boolean>('overlay_is_open'),
     },
-
-    // the window is painted by the app itself and the product is single-theme,
-    // so there is no native appearance to mirror
-    setTheme: () => {},
 
     onMenuCommand: (handler: (command: MenuCommand) => void) => {
       const pending = listen<string>('menu', (event) => handler(event.payload as MenuCommand))

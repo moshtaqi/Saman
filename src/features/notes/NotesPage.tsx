@@ -44,7 +44,7 @@ export function NotesPage() {
   }
 
   return (
-    <div className="neo-page max-w-5xl">
+    <div className="neo-page">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold md:text-2xl">یادداشت‌ها</h1>
@@ -75,8 +75,8 @@ export function NotesPage() {
               key={n.id}
               data-note-id={n.id}
               className={cn(
-                'group flex flex-col  border bg-card p-4 shadow-card transition-all hover:-translate-y-0.5',
-                n.pinned ? 'border-turq/40' : 'border-line',
+                'group flex flex-col border-2 bg-card p-4 shadow-card transition-all hover:-translate-y-0.5',
+                n.pinned ? 'border-turq' : 'border-line-strong',
                 targetNoteId === n.id && 'neo-search-target',
               )}
             >

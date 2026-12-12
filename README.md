@@ -1,55 +1,86 @@
-# سامان — برنامه‌ریز فارسی ویندوز
+# سامان · Saman
 
-سامان یک برنامهٔ واقعی Windows/Electron و فارسی‌اول است: تقویم جلالی، تعطیلات ایران، برنامه‌ریزی روزانه و هفتگی، کارهای تکرارشونده، پومودورو، عادت‌ها، یادداشت‌ها و آمار—همه با ذخیره‌سازی محلی و رابط RTL نئوبروتالیست تیره.
+A daily planner for Windows, designed in Persian from the first screen: Jalali dates, right-to-left layout, Iranian holidays, and a date poster that changes every day.
 
-## اجرا و آزمون
+![The home page: a large date poster, today's tasks, and colour blocks for the week, focus time and habits](docs/screens/home.png)
+
+Most planners treat Persian as a translation. The week starts on the wrong day, dates need converting, and the layout is a mirrored copy of an English one. Saman starts from the Jalali calendar and works outward.
+
+Everything stays on your computer. There is no account, and the only thing the app ever downloads is the holiday calendar, when you ask for it.
+
+## What it does
+
+- **Plan by typing a sentence.** «ورزش هر دوشنبه ساعت ۷ صبح» becomes a 7:00 task that repeats every Monday. It understands days, times, durations, priorities, tags and repeats.
+- **Day and week timelines.** Drag tasks to move them, pull an edge to change how long they take, click an empty hour to add one.
+- **Jalali calendar** with Iranian holidays and occasions. A built-in set works offline; a fuller one can be refreshed from [PersianHoliday](https://github.com/samanzamani/PersianHoliday).
+- **Focus timer** with a small always-on-top card that stays visible over other programs.
+- **Habits, notes and statistics**, plus search (`/`) and a command palette (`Ctrl+K`).
+- **Backups** every day, checked before they are restored. Import and export to Google Calendar, Outlook and Apple Calendar through `.ics` files.
+
+| | |
+|---|---|
+| ![Week view](docs/screens/planner.png) | ![Month calendar with holidays](docs/screens/calendar.png) |
+| ![Focus timer and today's sessions](docs/screens/focus.png) | ![Charts of focus time](docs/screens/stats.png) |
+
+## Design
+
+**The idea is a printed board, not a dashboard.** Near-black surfaces, a bone-coloured paper poster, hard offset shadows and square corners. Lalezar, a heavy Persian display face, is used only for the poster; Vazirmatn does all the work.
+
+**The poster is never quite the same twice.** Each date sets its own tilt, stroke and colours, and the same date always looks the same. Nowruz, Sizdah Bedar, Mehregan and Yalda get their own.
+
+![The date poster on five days: Nowruz, Sizdah Bedar, Mehregan, an ordinary Saturday, and Yalda night](docs/screens/posters.png)
+
+**Colour has a job.** Yellow means "you can act here" or "this is selected". Blue is the week, crimson is focus, green is habits. The eight main text and background pairs all pass WCAG AA; the lowest is 5.9:1.
+
+**Right-to-left is more than mirroring.** Reading order, keyboard focus order and arrow keys all run the same way. Small things matter too: «۳/۷» can flip to 7/3 in right-to-left text, so Saman writes «۳ از ۷».
+
+**Motion behaves like print.** Things are stamped, pressed and settled. It all switches off if Windows is set to reduce motion.
+
+The full system is in [DESIGN.md](DESIGN.md), and the product thinking is in [PRODUCT.md](PRODUCT.md).
+
+## How it is built
+
+React and TypeScript in front, with a small Rust shell ([Tauri](https://tauri.app)) around the browser engine already in Windows. It began as an Electron app; moving to Tauri took the installed program from 427 MB to one file of about 6 MB.
+
+```text
+src/features/    one folder per screen
+src/lib/         dates, repeats, sentence parsing, backups, .ics files
+src/stores/      saved state, checked and repaired every time it is loaded
+src-tauri/src/   tray, floating timer, backups, holiday download
+tests/e2e/       whole-app tests in a real browser
+```
+
+Dates are stored as Jalali `yyyy-MM-dd`. All date arithmetic goes through one file, [`src/lib/date/service.ts`](src/lib/date/service.ts).
+
+### Run it
+
+You need Node 22, [Rust](https://rustup.rs) and Windows 10 or 11.
 
 ```bash
 npm install
-npm run desktop       # build and launch the native Electron app
-npm run build         # TypeScript + production renderer
-npm test              # domain/unit tests
-npm run test:e2e      # Electron end-to-end smoke tests
-npm run lint
-npm run typecheck
-npm run dist:win      # NSIS installer + portable executable in release/
+npm run desktop         # run the app
+npm run desktop:build   # make the installer
 ```
 
-## قابلیت‌های ویندوز
+`npm run dev` opens the interface alone in a browser, without the tray, floating timer or holiday download.
 
-- رندرر sandbox شده با `contextIsolation`، بدون Node.js، CSP محدود، IPC مبتنی بر allowlist و بررسی فرستنده، محدودیت navigation و Electron fuses.
-- حداقل عرض واقعی ۴۲۰ پیکسل، ذخیرهٔ وضعیت پنجره، single instance، منوی فارسی و System Tray اختیاری.
-- ادامهٔ پومودورو و یادآوری کارهای زمان‌دار در پس‌زمینه؛ اجرای اختیاری هنگام ورود به ویندوز.
-- پشتیبان روزانهٔ اتمی با پنج نسخهٔ چرخشی، اعتبارسنجی schema و SHA-256، و snapshot خودکار پیش از restore.
-- خروجی و ورودی iCalendar با تبدیل میان تاریخ جلالی سامان و تاریخ میلادی استاندارد ICS.
+### Test it
 
-## تقویم و تعطیلات ایران
-
-`تنظیمات ← تقویم و تعطیلات ایران` رویدادهای سال را از PersianHoliday/time.ir تازه می‌کند. برنامه:
-
-- تنها یک نسخهٔ مشترک از دیتابیس منبع را دریافت می‌کند و برای درخواست‌های هم‌زمان دوباره دانلود نمی‌کند؛
-- از ETag، امضای SQLite، `PRAGMA integrity_check` و SHA-256 استفاده می‌کند؛
-- فایل‌ها را اتمی جایگزین می‌کند و در قطع شبکه به آخرین منبع سالم یا دادهٔ bundled برمی‌گردد؛
-- جمعه‌ها، تعطیلات رسمی، رویدادهای قمری سال‌محور، خلاصهٔ تغییرات و مناسبت‌های شخصی را نمایش می‌دهد.
-
-## انتشار امضاشده و به‌روزرسانی
-
-فرایند `.github/workflows/release-windows.yml` برای release امضاشده آماده است و بدون این سه secret عمداً متوقف می‌شود:
-
-- `CSC_LINK`: فایل/رشتهٔ base64 گواهی امضای کد Windows
-- `CSC_KEY_PASSWORD`: گذرواژهٔ گواهی
-- `SAMAN_UPDATE_URL`: نشانی HTTPS که `latest.yml`، installer و blockmap در آن منتشر می‌شوند
-
-Build محلی بدون گواهی قابل اجراست اما Authenticode-signed نیست. نسخهٔ عمومی باید از workflow امضاشده ساخته شود؛ workflow پس از build امضای تمام فایل‌های `.exe` را بررسی می‌کند. Update feed در زمان build داخل `resources/update-config.json` قرار می‌گیرد و تا زمانی که HTTPS feed تنظیم نشده باشد UI آن را صریحاً غیرفعال نشان می‌دهد.
-
-## ساختار
-
-```text
-electron/        native shell, calendar cache, backup service, updater, menus
-src/features/    dashboard, calendar, planner, tasks, focus, habits, notes, settings
-src/lib/         Jalali date boundary, recurrence, Persian NLP, backup and ICS logic
-src/stores/      versioned Zustand persistence and migrations
-tests/e2e/       packaged-shell interaction coverage
+```bash
+npm test                # 85 tests of dates, repeats, parsing, backups and .ics
+npm run test:e2e        # 7 whole-app tests in Edge
+cd src-tauri && cargo test   # 7 tests of backups and holiday data
 ```
 
-تاریخ canonical همیشه جلالی `yyyy-MM-dd` است. اطلاعات شخصی به هیچ سروری ارسال نمی‌شود.
+## Limits
+
+- Windows only, and Persian only.
+- The installer is not code-signed, so Windows SmartScreen will warn about it.
+- There is no sync between computers; use a backup file to move your data.
+- Imported calendar events that repeat every two weeks, or stop on a certain date, are read as simple weekly or daily repeats.
+
+## Credits
+
+[Vazirmatn](https://github.com/rastikerdar/vazirmatn) and [Lalezar](https://github.com/BornaIz/Lalezar) are used under the SIL Open Font License. Holiday data comes from [PersianHoliday](https://github.com/samanzamani/PersianHoliday).
+
+The people, tasks and notes in the pictures are invented.

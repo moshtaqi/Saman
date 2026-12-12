@@ -9,15 +9,15 @@ colors:
   ink-secondary: "#d7d2c6"
   ink-muted: "#aaa69d"
   rule-translucent: "rgb(244 240 230 / 0.22)"
-  acid-yellow: "#f4e84a"
-  acid-wash: "rgb(244 232 74 / 0.16)"
-  press-cobalt: "#3157f6"
-  hot-pink: "#ff3f70"
-  mint: "#31d5a2"
-  mint-wash: "rgb(49 213 162 / 0.15)"
+  acid-yellow: "#e8dc42"
+  acid-wash: "rgb(232 220 66 / 0.16)"
+  press-cobalt: "#2b46c4"
+  hot-pink: "#b31347"
+  mint: "#2cc294"
+  mint-wash: "rgb(44 194 148 / 0.15)"
   danger: "#ff4f61"
-  holiday-wash: "rgb(255 63 112 / 0.18)"
-  holiday-ink: "#ff7298"
+  holiday-wash: "rgb(179 19 71 / 0.28)"
+  holiday-ink: "#ff8fae"
 typography:
   display:
     fontFamily: "Lalezar, Vazirmatn FD, Vazirmatn, sans-serif"
@@ -109,19 +109,19 @@ The palette is a compact screen-print set: near-black and warm bone do most of t
 
 ### Primary
 
-- **Acid Yellow** (`#f4e84a`): primary actions, active navigation, selection, scroll thumbs, focus outlines, and the date-number stamp. Always pair it with Near Black, never white.
+- **Acid Yellow** (`#e8dc42`): primary actions, active navigation, selection, scroll thumbs, focus outlines, and the date-number stamp. Always pair it with Near Black, never white.
 - **Near Black** (`#090909`): application ground, chrome, hard-shadow ink, and text on light or saturated panels.
 
 ### Secondary
 
-- **Press Cobalt** (`#3157f6`): the week/calendar block only; use Warm Bone for text.
-- **Hot Pink** (`#ff3f70`): the focus block and display-type misregistration cue; use Warm Bone for text.
-- **Mint** (`#31d5a2`): habits, success, and completed-state cues; use Near Black for text on solid mint.
+- **Press Cobalt** (`#2b46c4`): the week/calendar block only; use Warm Bone for text.
+- **Hot Pink** (`#b31347`): the focus block and display-type misregistration cue; use Warm Bone for text.
+- **Mint** (`#2cc294`): habits, success, and completed-state cues; use Near Black for text on solid mint.
 
 ### Tertiary
 
 - **Danger Red** (`#ff4f61`): destructive actions and urgent error states.
-- **Holiday Pink** (`#ff7298` over the dedicated holiday wash): Iranian holiday emphasis without competing with the primary action color.
+- **Holiday Pink** (`#ff8fae` over the dedicated holiday wash): Iranian holiday emphasis without competing with the primary action color.
 
 ### Neutral
 
@@ -149,6 +149,7 @@ The palette is a compact screen-print set: near-black and warm bone do most of t
 - **Title** (900, `1.125rem–1.5rem`): colored-block headings and modal titles.
 - **Body** (700, usually `0.875rem`): tasks, field content, and operational prose. Short dashboard records are intentionally dense; longer notes should keep a readable line length.
 - **Label** (800–900, `0.625rem–0.75rem`): metadata, column labels, badges, navigation captions, and keyboard help. Do not force Latin uppercase conventions onto Persian.
+- **Fractions:** write «۳ از ۷», never «۳/۷». A slash between numbers is reordered in right-to-left text and can read as 7/3.
 - **Numbers:** use Farsi digits through Vazirmatn FD and tabular figures where values align. Time and number-entry controls remain LTR with end alignment inside the RTL interface.
 
 **The Two-Voice Rule.** Lalezar is for large poster moments, not controls or paragraphs; Vazirmatn FD owns the working interface.
@@ -157,7 +158,7 @@ The palette is a compact screen-print set: near-black and warm bone do most of t
 
 The root document is `dir="rtl"`. Reading order, text alignment, navigation placement, and start/end spacing must remain logical RTL. When a grid uses LTR solely to control its visual column order, every Persian content child explicitly restores RTL; never let a layout trick change reading behavior.
 
-Desktop starts at `768px`: a sticky navigation slab uses `--desktop-sidebar-width` (`230px`) on the right, content fills the remaining width, and the fixed utility strip clears that same token. The strip and the sidebar version cell share `--desktop-utility-height` (`54px`), one top rule, one surface color, and one baseline so the bottom status rail reads continuously across the window. General route pages center at a maximum of 1180px with 24px padding. The dashboard centers at a maximum of 1280px with 12–24px responsive padding.
+Desktop starts at `768px`: a sticky navigation slab uses `--desktop-sidebar-width` (`230px`) on the right and content fills the remaining width. Every page, the dashboard included, shares one width (1180px at most) and 24px padding, so titles and rules stay put when you switch pages.
 
 The dashboard stacks three layers: date poster, task ledger, then work blocks. At `1024px`, the poster becomes a three-column composition (`1fr / 1.25fr / 220px`). At `1280px`, the work blocks form an intentionally unequal three-column row (`1.18fr / 0.82fr / 1fr`). On shorter wide windows (`1280px+` and `920px` high or less), poster height and vertical gaps compress so the operating board remains usable without erasing hierarchy.
 
@@ -167,7 +168,7 @@ Below `1024px`, the poster year is removed and the date composition centers. Bel
 
 ## Elevation & Depth
 
-Depth is structural, never ambient. Surfaces are opaque and separated by hard black offset shadows plus explicit rules: canonical cards use 5px offsets, chrome slabs 6px, saturated panels 7px, the paper poster 8px, and modal sheets 10px. The pop layer combines an 8px black offset with a 2px Warm Bone outline. There are no soft shadows, gradients, glows, translucent panes, or backdrop blur.
+Depth is structural, never ambient. Surfaces are opaque and separated by hard black offset shadows plus explicit rules: canonical cards use 5px offsets, chrome slabs 6px, saturated panels 7px, the paper poster 8px, and modal sheets 10px. The pop layer uses an 8px offset. Shadows never draw an outline: the edge is always the element's own border, so rules keep one weight. There are no soft shadows, gradients, glows, translucent panes, or backdrop blur.
 
 Hover lifts a primary control slightly; active state moves it down and across by 4px and removes the shadow, making the control feel physically pressed. Most state transitions run for 150ms with `cubic-bezier(0.16, 1, 0.3, 1)`. Entry motion uses a restrained 280ms “stamp-in” reveal; reduced-motion mode collapses animation and transition durations.
 

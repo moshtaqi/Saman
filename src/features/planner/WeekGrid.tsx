@@ -149,10 +149,13 @@ export function WeekGrid({
 
   const gridTemplate = { gridTemplateColumns: `${GUTTER}px repeat(7, minmax(0, 1fr))` }
 
+  // the hours below reserve 6px for their scrollbar; the rows above must as well
+  const headTemplate = { ...gridTemplate, paddingInlineEnd: 6 }
+
   return (
     <div className="border-2 border-line-strong bg-card">
       {/* ── day header ── */}
-      <div className="grid border-b-2 border-line-strong" style={gridTemplate}>
+      <div className="grid border-b-2 border-line-strong" style={headTemplate}>
         <div className="border-l-2 border-line-strong" />
         {days.map(({ key, remaining }) => {
           const today = isTodayDate(key)
@@ -182,7 +185,7 @@ export function WeekGrid({
           Tasks with no start time used to be invisible in this view. They now sit
           in their own row above the grid, the way an all-day band works. */}
       {anyUntimed && (
-        <div className="grid border-b-2 border-line-strong bg-card-2" style={gridTemplate}>
+        <div className="grid border-b-2 border-line-strong bg-card-2" style={headTemplate}>
           <div className="flex items-center justify-center border-l-2 border-line-strong px-1 py-1 text-center text-[10px] font-black leading-tight text-faint">
             بی‌ساعت
           </div>

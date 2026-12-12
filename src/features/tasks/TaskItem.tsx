@@ -1,7 +1,8 @@
 import { cn } from '@/lib/cn'
-import { faNum, durationLabel } from '@/lib/fa'
+import { durationLabel, faNum, faOutOf } from '@/lib/fa'
 import type { DateKey, Priority, Task } from '@/types'
 import { PRIORITY_LABELS } from '@/types'
+import { isTaskDone } from '@/lib/stats'
 import { useTasksStore } from '@/stores/tasks'
 import { useUiStore } from '@/stores/ui'
 import { usePomodoroStore, PHASE_LABELS } from '@/stores/pomodoro'
@@ -40,7 +41,7 @@ export function TaskItem({ task, dateKey, compact = false }: { task: Task; dateK
   const pushToast = useUiStore((s) => s.pushToast)
   const phase = usePomodoroStore((s) => s.phase)
   const activeTaskId = usePomodoroStore((s) => s.taskId)
-  const done = task.recurrence.type === 'none' ? task.status === 'done' : Boolean(useTasksStore.getState().doneOccurrences[`${task.id}|${dateKey}`])
+  const done = useTasksStore((s) => isTaskDone(task, dateKey, s.doneOccurrences))
   const isActiveFocus = phase === 'focus' && activeTaskId === task.id
   const subCount = task.subtasks?.length ?? 0
   const subDone = task.subtasks?.filter((st) => st.done).length ?? 0
@@ -99,7 +100,7 @@ export function TaskItem({ task, dateKey, compact = false }: { task: Task; dateK
           <p className="mt-0.5 flex min-w-0 items-center gap-2 truncate text-[10px] font-bold text-faint">
             {subCount > 0 && (
               <span className={cn('tabular-nums', subDone === subCount && 'text-[var(--c-mint)]')}>
-                ☑ {faNum(subDone)}/{faNum(subCount)}
+                {faOutOf(subDone, subCount)} مرحله
               </span>
             )}
             {(task.tags ?? []).slice(0, 3).map((tag) => (

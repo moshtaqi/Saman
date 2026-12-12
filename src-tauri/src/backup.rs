@@ -20,9 +20,8 @@ pub struct BackupEntry {
     pub size: u64,
 }
 
-/// Old copies are worth little and the newest is worth a lot; keeping a
-/// bounded number stops an automatic backup on every launch from growing
-/// without limit.
+/// Copies kept of each kind. Counted separately, so a week of automatic
+/// backups cannot push out one that was made by hand.
 const KEEP: usize = 10;
 const MAX_BYTES: usize = 12 * 1024 * 1024;
 
@@ -80,18 +79,25 @@ pub fn save(app: &AppHandle, payload: String, reason: Option<String>) -> Result<
     };
     let name = format!("saman-backup-{stamp}-{tag}.json");
     let target = dir(app)?.join(&name);
-    std::fs::write(&target, payload.as_bytes())?;
+    // written beside the target and renamed, so a crash cannot leave half a backup
+    let temporary = target.with_extension("tmp");
+    std::fs::write(&temporary, payload.as_bytes())?;
+    std::fs::rename(&temporary, &target)?;
 
-    // prune oldest beyond the cap
-    let mut existing = list(app)?;
-    if existing.len() > KEEP {
-        for stale in existing.split_off(KEEP) {
-            let _ = std::fs::remove_file(dir(app)?.join(stale.name));
-        }
+    let names = list(app)?.into_iter().map(|entry| entry.name).collect();
+    for stale in stale_names(names, tag) {
+        let _ = std::fs::remove_file(dir(app)?.join(stale));
     }
 
     let meta = std::fs::metadata(&target)?;
     Ok(BackupEntry { name, created_at: now_millis(), size: meta.len() })
+}
+
+/// The backups of one kind beyond the cap, oldest first out. `newest_first` is
+/// the order `list` returns.
+fn stale_names(newest_first: Vec<String>, tag: &str) -> Vec<String> {
+    let suffix = format!("-{tag}.json");
+    newest_first.into_iter().filter(|name| name.ends_with(&suffix)).skip(KEEP).collect()
 }
 
 pub fn read(app: &AppHandle, name: String) -> Result<String, Error> {
@@ -170,4 +176,32 @@ pub fn migrate_legacy(app: &AppHandle) -> Result<usize, Error> {
         }
     }
     Ok(copied)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_plain_backup_names_are_readable() {
+        assert!(is_safe_name("saman-backup-2026-09-01T05-18-29-manual.json"));
+        for name in ["", "other.json", "saman-backup-../../x.json", "saman-backup-a\\b.json", "saman-backup-a/b.json", "saman-backup-x.txt"] {
+            assert!(!is_safe_name(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn automatic_backups_never_push_out_manual_ones() {
+        let mut names: Vec<String> = (0..15).map(|i| format!("saman-backup-{i:02}-automatic.json")).collect();
+        names.push("saman-backup-99-manual.json".into());
+        let stale = stale_names(names, "automatic");
+        assert_eq!(stale.len(), 5);
+        assert_eq!(stale[0], "saman-backup-10-automatic.json");
+    }
+
+    #[test]
+    fn stamps_are_readable_dates() {
+        assert_eq!(format_stamp(0), "1970-01-01T00-00-00");
+        assert_eq!(format_stamp(1_709_210_096_000), "2024-02-29T12-34-56");
+    }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Badge, Button, Label, Select, TextInput, Toggle } from '@/components/ui/primitives'
 import { useSettingsStore } from '@/stores/settings'
 import { useTasksStore } from '@/stores/tasks'
@@ -12,7 +12,6 @@ import { useUiStore } from '@/stores/ui'
 import { APP_VERSION } from '@/version'
 import { applyBackupData, createBackupPayload, parseBackupPayload } from '@/lib/backup'
 import { exportTasksToIcs, importTasksFromIcs } from '@/lib/ics'
-import type { UpdaterState } from '@/types/desktop'
 import { IconTrash } from '@/components/icons'
 
 export function SettingsPage() {
@@ -49,7 +48,7 @@ export function SettingsPage() {
   const [tab, setTab] = useState<TabId>('general')
 
   return (
-    <div className="neo-page flex h-full max-w-4xl flex-col">
+    <div className="neo-page flex h-full flex-col">
       <header className="mb-5 shrink-0">
         <h1 className="text-xl font-extrabold md:text-2xl">تنظیمات</h1>
         <p className="mt-1 text-sm text-faint">رفتار، داده‌ها و تقویم سامان را مدیریت کن</p>
@@ -57,8 +56,8 @@ export function SettingsPage() {
 
       {/* One long scroll of unrelated panels made everything equally hard to
           find. The sections were already distinct; they just needed a spine. */}
-      <div className="grid min-h-0 flex-1 gap-5 md:grid-cols-[190px_minmax(0,1fr)]">
-        <nav aria-label="بخش‌های تنظیمات" className="flex shrink-0 gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+      <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-5 md:grid-cols-[190px_minmax(0,1fr)] md:grid-rows-1">
+        <nav aria-label="بخش‌های تنظیمات" className="flex shrink-0 items-start gap-1 overflow-x-auto pb-1.5 md:flex-col md:items-stretch md:overflow-visible">
           {TABS.map((item) => (
             <button
               key={item.id}
@@ -138,7 +137,7 @@ export function SettingsPage() {
           {tab === 'data' && (
             <>
               <DataSection />
-              {isDesktop() && <UpdatesSection />}
+              {isDesktop() && <AboutSection />}
               <footer className="pb-2 text-center text-xs leading-relaxed text-faint">
                 سامان · نسخهٔ {faNum(APP_VERSION)} · ساخته‌شده برای کاربران فارسی‌زبان
               </footer>
@@ -393,42 +392,11 @@ function DataSection() {
   )
 }
 
-function UpdatesSection() {
-  const pushToast = useUiStore((state) => state.pushToast)
-  const [state, setState] = useState<UpdaterState>()
-  useEffect(() => {
-    void window.desktop?.updater.getState().then(setState)
-    return window.desktop?.updater.onStatus(setState)
-  }, [])
-
-  async function run(action: 'check' | 'download' | 'install') {
-    try {
-      if (action === 'install') await window.desktop?.updater.install()
-      else setState(await window.desktop!.updater[action]())
-    } catch (error) {
-      pushToast('به‌روزرسانی برنامه انجام نشد', cleanIpcError(error), 'danger')
-    }
-  }
-
+function AboutSection() {
   return (
-    <section aria-label="به‌روزرسانی برنامه" className="bg-card p-5 shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-black">به‌روزرسانی برنامه</h2>
-          <p className="mt-1 text-xs text-faint">نسخهٔ نصب‌شده: {faNum(state?.currentVersion ?? APP_VERSION)}</p>
-        </div>
-        {state?.configured ? <Badge tone="accent">کانال امن فعال</Badge> : <Badge tone="neutral">کانال انتشار تنظیم نشده</Badge>}
-      </div>
-      {!state?.configured ? (
-        <p className="mt-3 border-2 border-line bg-app p-3 text-xs leading-relaxed text-ink-2">سازوکار بررسی، دانلود و نصب آماده است؛ برای انتشار عمومی باید نشانی SAMAN_UPDATE_URL و گواهی امضای کد در فرایند انتشار تنظیم شوند.</p>
-      ) : (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button size="sm" variant="soft" disabled={state.status === 'checking'} onClick={() => void run('check')}>بررسی نسخهٔ تازه</Button>
-          {state.status === 'available' && <Button size="sm" onClick={() => void run('download')}>دانلود نسخهٔ {faNum(state.availableVersion ?? '')}</Button>}
-          {state.status === 'downloaded' && <Button size="sm" onClick={() => void run('install')}>نصب و راه‌اندازی مجدد</Button>}
-          {state.status === 'downloading' && <span className="self-center text-xs font-black">{faNum(state.percent ?? 0)}٪ دریافت شده</span>}
-        </div>
-      )}
+    <section aria-label="دربارهٔ سامان" className="bg-card p-5 shadow-card">
+      <h2 className="text-sm font-black">دربارهٔ سامان</h2>
+      <p className="mt-1 text-xs leading-relaxed text-faint">نسخهٔ {faNum(APP_VERSION)} · همهٔ داده‌ها فقط روی همین دستگاه ذخیره می‌شوند.</p>
     </section>
   )
 }
@@ -465,11 +433,6 @@ function clamp(value: number, lo: number, hi: number): number {
 
 function signedFa(value: number): string {
   return value > 0 ? `+${faNum(value)}` : faNum(value)
-}
-
-function cleanIpcError(error: unknown): string {
-  const message = error instanceof Error ? error.message : 'خطای ناشناخته'
-  return message.replace(/^Error invoking remote method '[^']+': Error: /, '')
 }
 
 function downloadText(text: string, fileName: string, type: string) {

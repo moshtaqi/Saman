@@ -425,3 +425,50 @@ pub async fn refresh_year(app: &AppHandle, year: u32) -> Result<YearData, Error>
     atomic_write(&cache_dir(app)?.join(format!("iran-{year}.json")), &serde_json::to_vec(&data)?)?;
     Ok(data)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(month: i64, day: i64, event: &str, is_holiday: i64) -> Row {
+        Row { day_id: format!("1405{month:02}{day:02}"), year: 1405, month, day, event: event.into(), is_holiday }
+    }
+
+    fn source() -> LoadedSource {
+        LoadedSource { bytes: Vec::new(), sha256: "a".repeat(64), etag: None }
+    }
+
+    fn filler() -> Vec<Row> {
+        (1..=20).map(|day| row(4, day, &format!("{day} تیررویداد {day}"), 0)).collect()
+    }
+
+    #[test]
+    fn removes_date_prefixes_and_duplicates() {
+        let mut rows = filler();
+        rows.push(row(3, 14, "14 خردادرحلت حضرت امام خمینی", 1));
+        rows.push(row(3, 14, "14 خردادرحلت حضرت امام خميني", 1)); // same title, Arabic letters
+        let data = normalize(rows, 1405, 11, &source()).unwrap();
+        let day = &data.events["1405-03-14"];
+        assert_eq!(day.len(), 1);
+        assert_eq!(day[0].title, "رحلت حضرت امام خمینی");
+        assert!(day[0].is_holiday);
+        assert_eq!((data.event_count, data.holiday_count), (21, 1));
+    }
+
+    #[test]
+    fn skips_rows_whose_date_contradicts_their_id() {
+        let mut rows = filler();
+        rows.push(Row { day_id: "14050101".into(), ..row(5, 2, "اشتباه", 0) });
+        assert!(!normalize(rows, 1405, 11, &source()).unwrap().events.contains_key("1405-05-02"));
+    }
+
+    #[test]
+    fn refuses_a_year_with_too_little_data() {
+        assert!(normalize(Vec::new(), 1405, 11, &source()).is_err());
+    }
+
+    #[test]
+    fn refuses_a_download_that_is_not_sqlite() {
+        assert!(verify_bytes(b"<!doctype html><title>404</title>").is_err());
+    }
+}
