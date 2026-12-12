@@ -67,8 +67,8 @@ describe('sanitizeTasks', () => {
     expect(out.t1.subtasks).toEqual([{ id: 's1', title: 'یک', done: true }])
   })
 
-  it('drops a weekly recurrence with no usable weekdays', () => {
-    const out = sanitizeTasks({ t1: { id: 't1', title: 'x', date: '1405-06-10', recurrence: { type: 'weekly' } } })
+  it('drops a chosen-days recurrence with no usable weekdays', () => {
+    const out = sanitizeTasks({ t1: { id: 't1', title: 'x', date: '1405-06-10', recurrence: { type: 'weekdays', weekdays: [9] } } })
     expect(out.t1.recurrence).toEqual({ type: 'none' })
   })
 })

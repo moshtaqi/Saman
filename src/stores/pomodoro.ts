@@ -22,6 +22,8 @@ interface PomodoroState {
   pausedRemainingSec?: number
   /** epoch ms of current phase start */
   startedAt?: number
+  /** length this phase began with; changing the setting mid-session must not rewrite it */
+  phaseSec?: number
   taskId?: ID
   cycleCount: number
   /**
@@ -83,7 +85,7 @@ export const useUiBus = create<{ pushToast: (title: string, body?: string) => vo
 
 function beginPhase(phase: Exclude<Phase, 'idle'>, s: Partial<PomodoroState>): Partial<PomodoroState> {
   const sec = durationFor(phase)
-  return { phase, endAt: Date.now() + sec * 1000, startedAt: Date.now(), pausedRemainingSec: undefined, ...s }
+  return { phase, endAt: Date.now() + sec * 1000, startedAt: Date.now(), phaseSec: sec, pausedRemainingSec: undefined, ...s }
 }
 
 export const usePomodoroStore = create<PomodoroState>()(
@@ -108,23 +110,24 @@ export const usePomodoroStore = create<PomodoroState>()(
 
       resume: () => {
         const { pausedRemainingSec } = get()
-        if (!pausedRemainingSec) return
+        if (pausedRemainingSec === undefined) return
         set({ endAt: Date.now() + pausedRemainingSec * 1000, pausedRemainingSec: undefined })
       },
 
       reset: () => set({ phase: 'idle', endAt: undefined, pausedRemainingSec: undefined, startedAt: undefined }),
 
       skip: () => {
-        const { phase, startedAt, endAt, taskId, cycleCount } = get()
+        const { phase, startedAt, phaseSec, taskId, cycleCount } = get()
         if (phase === 'idle') return
         if (phase === 'focus') {
-          const elapsedSec = startedAt && endAt ? Math.min(durationFor('focus'), Math.round((Date.now() - startedAt) / 1000)) : 0
+          // time actually worked: what is left on the clock already excludes pauses
+          const elapsedSec = Math.max(0, (phaseSec ?? durationFor('focus')) - remainingSeconds(get()))
           if (elapsedSec >= 60 && startedAt) {
             useSessionsStore.getState().recordSession({
               taskId,
               mode: 'focus',
               startedAt,
-              endedAt: endAt ?? Date.now(),
+              endedAt: Date.now(),
               durationSec: elapsedSec,
               completed: false,
             })
@@ -138,11 +141,11 @@ export const usePomodoroStore = create<PomodoroState>()(
       setTaskId: (taskId) => set({ taskId }),
 
       tick: () => {
-        const { phase, endAt, startedAt, taskId, cycleCount } = get()
+        const { phase, endAt, startedAt, phaseSec, taskId, cycleCount } = get()
         if (!endAt || Date.now() < endAt) return
 
         if (phase === 'focus') {
-          const dur = durationFor('focus')
+          const dur = phaseSec ?? durationFor('focus')
           useSessionsStore.getState().recordSession({
             taskId,
             mode: 'focus',
@@ -163,7 +166,7 @@ export const usePomodoroStore = create<PomodoroState>()(
             nextPhase === 'shortBreak' ? 'زمان استراحت کوتاه رسیده' : 'وقت استراحت بلند است',
           )
         } else if (phase === 'shortBreak' || phase === 'longBreak') {
-          const dur = durationFor(phase)
+          const dur = phaseSec ?? durationFor(phase)
           useSessionsStore.getState().recordSession({
             taskId,
             mode: phase,
@@ -193,6 +196,7 @@ export const usePomodoroStore = create<PomodoroState>()(
         endAt: s.endAt,
         pausedRemainingSec: s.pausedRemainingSec,
         startedAt: s.startedAt,
+        phaseSec: s.phaseSec,
         taskId: s.taskId,
         cycleCount: s.cycleCount,
       }),
@@ -212,5 +216,5 @@ export function remainingSeconds(p: Pick<PomodoroState, 'endAt' | 'pausedRemaini
 }
 
 export function totalSecondsOf(phase: Exclude<Phase, 'idle'>): number {
-  return durationFor(phase)
+  return usePomodoroStore.getState().phaseSec ?? durationFor(phase)
 }

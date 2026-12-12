@@ -1,4 +1,4 @@
-import type { DateKey, Priority, RecurrenceRule, TimeString } from '@/types'
+import type { DateKey, JalaliWeekday, Priority, RecurrenceRule, TimeString } from '@/types'
 import { addDaysToKey, jalaliWeekdayIndex, todayKey, toKey } from '@/lib/date/service'
 import { faNum } from '@/lib/fa'
 
@@ -29,16 +29,50 @@ const DAY_WORDS: Array<[RegExp, (key: DateKey) => DateKey]> = [
   [/هفته\s*بعد/, (k) => addDaysToKey(k, 7)],
 ]
 
-/** Jalali weekday names → index (شنبه = 0). */
-const WEEKDAY_WORDS: Array<[string[], number]> = [
-  [['شنبه'], 0],
-  [['یکشنبه', 'یک شنبه'], 1],
-  [['دوشنبه', 'دو شنبه'], 2],
-  [['سه\u200cشنبه', 'سه شنبه'], 3],
-  [['چهارشنبه', 'چهار شنبه'], 4],
-  [['پنجشنبه', 'پنج شنبه', 'پنج\u200cشنبه'], 5],
-  [['جمعه'], 6],
+/**
+ * Jalali weekday names → index (شنبه = 0). Five of the names end in «شنبه», so
+ * the bare one is tried last or it would claim all of them.
+ */
+const WEEKDAY_WORDS: Array<[string, JalaliWeekday]> = [
+  ['یک[\\s\\u200c]*شنبه', 1],
+  ['دو[\\s\\u200c]*شنبه', 2],
+  ['سه[\\s\\u200c]*شنبه', 3],
+  ['چهار[\\s\\u200c]*شنبه', 4],
+  ['پنج[\\s\\u200c]*شنبه', 5],
+  ['شنبه', 0],
+  ['جمعه', 6],
 ]
+
+/** Finds a weekday name standing as its own word, optionally after «هر». */
+function matchWeekday(text: string, prefix = ''): { text: string; weekday: JalaliWeekday } | null {
+  for (const [name, weekday] of WEEKDAY_WORDS) {
+    const match = text.match(new RegExp(`(?<!\\p{L})${prefix}${name}(?!\\p{L})`, 'u'))
+    if (match) return { text: match[0], weekday }
+  }
+  return null
+}
+
+/** Days until `weekday`; a bare name said on that same day means the next one. */
+function daysUntil(base: DateKey, weekday: number, allowToday: boolean): number {
+  const delta = (weekday - jalaliWeekdayIndex(base) + 7) % 7
+  return delta === 0 && !allowToday ? 7 : delta
+}
+
+/** 24-hour value of a spoken hour. «شب» runs past midnight: ۱۲ is 0, ۲ is 2. */
+function toHour24(hour: number, period?: string): number {
+  switch (period) {
+    case 'صبح':
+      return hour === 12 ? 0 : hour
+    case 'ظهر':
+      return hour < 5 ? hour + 12 : hour
+    case 'شب':
+      return hour === 12 ? 0 : hour >= 5 && hour < 12 ? hour + 12 : hour
+    case undefined:
+      return hour
+    default: // عصر، بعدازظهر
+      return hour < 12 ? hour + 12 : hour
+  }
+}
 
 function normalizeDigits(s: string): string {
   return s.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
@@ -88,65 +122,60 @@ export function parseQuickAdd(raw: string, baseDate?: DateKey, now = new Date())
     return ' '
   })
 
-  // time: ساعت X | X:YY | X YY صبح/عطر... keep simple: "ساعت ۸" or "۸:۳۰"
-  const timeMatch = result.startTime ? null : text.match(/(?:ساعت\s*)?(\d{1,2})(?::(\d{1,2}))?\s*(صبح|ظهر|عصر|شب)?/)
-  let consumedTime = ''
-  if (timeMatch && (text.includes('ساعت') || timeMatch[2] !== undefined || timeMatch[3])) {
-    let h = parseInt(timeMatch[1], 10)
-    const m = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0
-    const period = timeMatch[3]
-    if ((period === 'عصر' || period === 'شب' || period === 'ظهر') && h < 12) h += 12
-    if (h >= 0 && h <= 23 && m >= 0 && m < 60) {
-      result.startTime = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-      consumedTime = timeMatch[0]
-    }
-  }
-  if (consumedTime) text = text.replace(consumedTime, ' ')
-
-  // duration: به مدت ۲ ساعت | ۴۵ دقیقه | نیم ساعت
-  const durH = text.match(/(?:به\s*مدت\s*)?(\d+(?:\.\d+)?)\s*(?:ساعت)/)
-  const durM = text.match(/(?:به\s*مدت\s*)?(\d+)\s*(?:دقیقه)/)
-  const durHalf = /نیم\s*ساعت/.exec(text)
+  // duration: «به مدت ۲ ساعت»، «۴۵ دقیقه»، «نیم ساعت». Read before the clock,
+  // so the number in «۲ ساعت» is never mistaken for «ساعت ۲».
   let minutes = 0
-  if (durHalf) {
-    minutes = 30
-    text = text.replace(durHalf[0], ' ')
+  const half = text.match(/(?:به\s*مدت\s*)?نیم\s*ساعت/)
+  if (half) {
+    minutes += 30
+    text = text.replace(half[0], ' ')
   }
-  if (durM) {
-    minutes += parseInt(durM[1], 10)
-    text = text.replace(durM[0], ' ')
-  } else if (durH) {
-    minutes += Math.round(parseFloat(durH[1]) * 60)
-    text = text.replace(durH[0], ' ')
+  const hours = text.match(/(?:به\s*مدت\s*)?(?<![\d:.])(\d+(?:\.\d+)?)\s*ساعت(?!\s*\d)/)
+  if (hours) {
+    minutes += Math.round(parseFloat(hours[1]) * 60)
+    text = text.replace(hours[0], ' ')
+  }
+  const mins = text.match(/(?:به\s*مدت\s*|و\s*)?(?<![\d:.])(\d+)\s*دقیقه/)
+  if (mins) {
+    minutes += parseInt(mins[1], 10)
+    text = text.replace(mins[0], ' ')
   }
   if (minutes > 0) result.durationMin = Math.min(minutes, 24 * 60)
 
-  // recurrence: remove it before ordinary weekday matching, but keep the first
-  // occurrence on the next matching day.
-  const everyDay = text.match(/هر\s*روز/)
-  if (everyDay) {
-    result.recurrence = { type: 'daily' }
-    text = text.replace(everyDay[0], ' ')
-  } else {
-    outerRecurring: for (const [names, idx] of WEEKDAY_WORDS) {
-      for (const name of names) {
-        const recurring = new RegExp(`هر\\s*${name}`, 'u')
-        const match = text.match(recurring)
-        if (!match) continue
-        result.recurrence = { type: 'weekdays', weekdays: [idx as 0 | 1 | 2 | 3 | 4 | 5 | 6] }
-        const current = jalaliWeekdayIndex(base)
-        let delta = idx - current
-        if (delta <= 0) delta += 7
-        result.date = addDaysToKey(base, delta)
-        text = text.replace(match[0], ' ')
-        break outerRecurring
+  // time: «ساعت ۸»، «۸:۳۰»، «۵ عصر» — a bare number is part of the title
+  let pastMidnight = false
+  if (!result.startTime) {
+    const period = '(?:\\s*(صبح|ظهر|بعد\\s*از\\s*ظهر|عصر|شب)(?!\\p{L}))'
+    const time =
+      text.match(new RegExp(`ساعت\\s*(\\d{1,2})(?::(\\d{1,2}))?${period}?`, 'u')) ??
+      text.match(new RegExp(`(\\d{1,2}):(\\d{1,2})${period}?`, 'u')) ??
+      text.match(new RegExp(`(\\d{1,2})()${period}`, 'u'))
+    if (time) {
+      const hour = toHour24(parseInt(time[1], 10), time[3])
+      const minute = time[2] ? parseInt(time[2], 10) : 0
+      if (hour <= 23 && minute < 60) {
+        result.startTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+        pastMidnight = time[3] === 'شب' && hour < 5
+        text = text.replace(time[0], ' ')
       }
     }
   }
 
+  // recurrence: removed before ordinary weekday matching
+  const everyDay = text.match(/هر\s*روز/)
+  const everyWeekday = everyDay ? null : matchWeekday(text, 'هر\\s*')
+  if (everyDay) {
+    result.recurrence = { type: 'daily' }
+    text = text.replace(everyDay[0], ' ')
+  } else if (everyWeekday) {
+    result.recurrence = { type: 'weekdays', weekdays: [everyWeekday.weekday] }
+    result.date = addDaysToKey(base, daysUntil(base, everyWeekday.weekday, true))
+    text = text.replace(everyWeekday.text, ' ')
+  }
+
   const everyWeek = text.match(/هر\s*هفته/)
   if (everyWeek) {
-    result.recurrence = { type: 'weekly' }
+    result.recurrence ??= { type: 'weekly' }
     text = text.replace(everyWeek[0], ' ')
   }
 
@@ -159,22 +188,16 @@ export function parseQuickAdd(raw: string, baseDate?: DateKey, now = new Date())
       break
     }
   }
-  if ((!result.date || result.date === base) && !result.recurrence) {
-    // weekday name like «شنبه» — next occurrence of that weekday
-    outer: for (const [names, idx] of WEEKDAY_WORDS) {
-      for (const name of names) {
-        const re = new RegExp(name, 'u')
-        if (re.test(text)) {
-          const current = jalaliWeekdayIndex(base)
-          let delta = idx - current
-          if (delta <= 0) delta += 7
-          result.date = addDaysToKey(base, delta)
-          text = text.replace(re, ' ')
-          break outer
-        }
-      }
+  const weekly = result.recurrence?.type === 'weekly'
+  if (result.date === base && (!result.recurrence || weekly)) {
+    const named = matchWeekday(text)
+    if (named) {
+      result.date = addDaysToKey(base, daysUntil(base, named.weekday, weekly))
+      text = text.replace(named.text, ' ')
     }
   }
+  // «۱۲ شب» and «۲ شب» belong to the night of the day that was named
+  if (pastMidnight) result.date = addDaysToKey(result.date, 1)
 
   // explicit date patterns can be added here without changing callers.
   result.title = text.replace(/\s+/g, ' ').trim()

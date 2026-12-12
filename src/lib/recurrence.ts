@@ -1,5 +1,5 @@
 import type { DateKey, JalaliWeekday, Task } from '@/types'
-import { fromKey, getJalaliParts, jalaliWeekdayIndex } from '@/lib/date/service'
+import { daysInJalaliMonth, getJalaliParts, jalaliWeekdayIndex } from '@/lib/date/service'
 
 /**
  * Whether a task (or its recurrence rule) produces an occurrence on `dateKey`.
@@ -11,7 +11,8 @@ export function occursOn(task: Task, dateKey: DateKey): boolean {
   if (task.date === dateKey) return true
   const rule = task.recurrence
   if (!rule || rule.type === 'none') return false
-  if (fromKey(dateKey).getTime() < fromKey(task.date).getTime()) return false
+  // keys are zero-padded, so they sort as dates
+  if (dateKey < task.date) return false
 
   switch (rule.type) {
     case 'daily':
@@ -20,8 +21,11 @@ export function occursOn(task: Task, dateKey: DateKey): boolean {
       return jalaliWeekdayIndex(dateKey) === jalaliWeekdayIndex(task.date)
     case 'weekdays':
       return (rule.weekdays ?? []).includes(jalaliWeekdayIndex(dateKey) as JalaliWeekday)
-    case 'monthly':
-      return getJalaliParts(dateKey).jd === getJalaliParts(task.date).jd
+    case 'monthly': {
+      // the 31st falls on the last day of a month that has no 31st
+      const { jy, jm, jd } = getJalaliParts(dateKey)
+      return jd === Math.min(getJalaliParts(task.date).jd, daysInJalaliMonth(jy, jm))
+    }
     default:
       return false
   }

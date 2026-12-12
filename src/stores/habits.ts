@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import type { DateKey, Habit, ID, JalaliWeekday } from '@/types'
 import { nanoid } from '@/lib/nanoid'
 import { sanitizeHabits } from '@/lib/sanitize'
-import { jalaliWeekdayIndex, todayKey, toKey, today } from '@/lib/date/service'
+import { addDaysToKey, jalaliWeekdayIndex, todayKey } from '@/lib/date/service'
 
 interface HabitsState {
   habits: Habit[]
@@ -23,15 +23,13 @@ export function habitOccursOn(habit: Habit, dateKey: DateKey): boolean {
 
 export function currentStreak(habit: Habit): number {
   let streak = 0
-  let cursor = today()
+  let key = todayKey()
   for (let i = 0; i < 366; i++) {
-    const key = toKey(cursor)
     if (habitOccursOn(habit, key)) {
       if (habit.completions.includes(key)) streak++
       else if (i > 0) break // today may still be pending
-      else if (i === 0 && habit.completions.includes(todayKey())) streak++
     }
-    cursor = new Date(cursor.getTime() - 24 * 60 * 60 * 1000)
+    key = addDaysToKey(key, -1)
   }
   return streak
 }

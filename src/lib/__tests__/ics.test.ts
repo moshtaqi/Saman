@@ -20,10 +20,11 @@ const task: Task = {
 }
 
 describe('iCalendar interchange', () => {
-  it('exports Persian tasks using Gregorian ICS dates and Tehran time', () => {
+  it('exports Persian tasks using Gregorian ICS dates and wall-clock time', () => {
     const output = exportTasksToIcs([task])
     expect(output).toContain('BEGIN:VEVENT')
-    expect(output).toContain('DTSTART;TZID=Asia/Tehran:')
+    expect(output).toContain('DTSTART:20260828T093000')
+    expect(output).toContain('EXDATE:20260904T093000')
     expect(output).toContain('RRULE:FREQ=WEEKLY;BYDAY=SA,MO')
     expect(output).toContain('SUMMARY:جلسه برنامه‌ریزی')
   })

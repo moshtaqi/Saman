@@ -1,5 +1,4 @@
 import type { DateKey, Task } from '@/types'
-import { occursOn } from './recurrence'
 import { tasksOnDate, isTaskDone } from './stats'
 import { addDaysToKey } from './date/service'
 
@@ -8,10 +7,7 @@ import { addDaysToKey } from './date/service'
  * day plus generated instances of recurring rules. Sorted chronologically.
  */
 export function occurrencesForDate(tasks: Task[], dateKey: DateKey): Task[] {
-  return tasksOnDate(
-    tasks.filter((t) => occursOn(t, dateKey)),
-    dateKey,
-  ).map((t) => t)
+  return tasksOnDate(tasks, dateKey)
 }
 
 export function openOccurrences(tasks: Task[], dateKey: DateKey, doneOcc: Record<string, boolean>): Task[] {

@@ -38,6 +38,7 @@ function makeTask(input: TaskInput): Task {
     recurrence: input.recurrence ?? { type: 'none' },
     excludedDates: input.excludedDates ?? [],
     notes: input.notes,
+    subtasks: input.subtasks,
     createdAt: now,
     updatedAt: now,
   }

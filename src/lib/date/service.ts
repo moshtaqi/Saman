@@ -195,7 +195,8 @@ function asDate(d: Date | DateKey): Date {
 }
 
 export function sameMonth(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()
+  // the Jalali month, not the Gregorian one a native Date would compare
+  return getYear(a) === getYear(b) && getMonth(a) === getMonth(b)
 }
 
 /** Build a Date from Jalali parts using the adapter (jalali-aware setters). */

@@ -1,9 +1,11 @@
 import type { DateKey, PomodoroSession, Task } from '@/types'
+import { occursOn } from './recurrence'
 import { addDaysToKey, fromKey, getJalaliParts, jalaliWeekdayIndex, todayKey } from '@/lib/date/service'
 
+/** Everything due on a date, repeats included, in the order the day runs. */
 export function tasksOnDate(tasks: Task[], dateKey: DateKey): Task[] {
   return tasks
-    .filter((t) => t.date === dateKey)
+    .filter((t) => occursOn(t, dateKey))
     .sort((a, b) => {
       if (a.startTime && b.startTime) {
         const c = a.startTime.localeCompare(b.startTime)
@@ -99,11 +101,7 @@ export function computeStats(
     const key = addDaysToKey(today, -i)
     const hasActivity =
       focusSecondsInRange(sessions, startOfDayMs(key), startOfDayMs(addDaysToKey(key, 1))) > 0 ||
-      tasksOnDate(tasks, key).some((t) =>
-        t.date === key
-          ? t.status === 'done'
-          : isTaskDone(t, key, doneOccurrences),
-      )
+      tasksOnDate(tasks, key).some((t) => isTaskDone(t, key, doneOccurrences))
     if (hasActivity) streak++
     else if (i > 0) break // today may still be in progress without breaking the streak
   }

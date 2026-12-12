@@ -4,6 +4,7 @@ import { useTasksStore } from '@/stores/tasks'
 import { useUiStore } from '@/stores/ui'
 import { occurrencesForDate } from '@/lib/selectors'
 import { isTaskDone } from '@/lib/stats'
+import { faNum } from '@/lib/fa'
 import { fromKey, todayKey } from '@/lib/date/service'
 
 const NOTIFIED_KEY = 'sam:reminders-notified'
@@ -37,7 +38,7 @@ export function useTaskReminders() {
         const reminderAt = startsAt.getTime() - leadMinutes * 60_000
         const occurrence = `${task.id}|${dateKey}|${task.startTime}|${leadMinutes}`
         if (now >= reminderAt && now < startsAt.getTime() + 60_000 && !notified[occurrence]) {
-          const body = leadMinutes > 0 ? `${leadMinutes} دقیقه تا شروع «${task.title}»` : `زمان شروع «${task.title}» رسیده است.`
+          const body = leadMinutes > 0 ? `${faNum(leadMinutes)} دقیقه تا شروع «${task.title}»` : `زمان شروع «${task.title}» رسیده است.`
           useUiStore.getState().pushToast('یادآوری کار', body, 'info')
           try {
             if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification('سامان · یادآوری کار', { body })

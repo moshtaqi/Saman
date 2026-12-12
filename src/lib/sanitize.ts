@@ -1,4 +1,4 @@
-import type { Habit, Task } from '@/types'
+import type { Habit, JalaliWeekday, Task } from '@/types'
 
 /**
  * Repairs stored records before the app ever reads them.
@@ -27,6 +27,9 @@ const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : 
 const num = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback)
 const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
+const weekdayList = (v: unknown): JalaliWeekday[] =>
+  Array.isArray(v) ? v.filter((d): d is JalaliWeekday => Number.isInteger(d) && d >= 0 && d <= 6) : []
+
 const PRIORITIES = new Set(['low', 'medium', 'high', 'urgent'])
 const STATUSES = new Set(['todo', 'doing', 'done'])
 /** yyyy-MM-dd in the Jalali calendar — the app's canonical storage key */
@@ -35,16 +38,11 @@ const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/
 function sanitizeRecurrence(value: unknown): Task['recurrence'] {
   if (!isRecord(value)) return { type: 'none' }
   const type = value.type
-  if (type === 'daily' || type === 'none') return { type }
-  if (type === 'weekly') {
-    const weekdays = Array.isArray(value.weekdays)
-      ? value.weekdays.filter((d): d is number => typeof d === 'number' && d >= 0 && d <= 6)
-      : []
-    return weekdays.length ? ({ type: 'weekly', weekdays } as Task['recurrence']) : { type: 'none' }
-  }
-  if (type === 'monthly') {
-    const day = num(value.day, 0)
-    return day >= 1 && day <= 31 ? ({ type: 'monthly', day } as Task['recurrence']) : { type: 'none' }
+  // weekly and monthly carry no extra fields: both repeat from the task's own date
+  if (type === 'daily' || type === 'weekly' || type === 'monthly') return { type }
+  if (type === 'weekdays') {
+    const weekdays = weekdayList(value.weekdays)
+    return weekdays.length ? { type, weekdays } : { type: 'none' }
   }
   return { type: 'none' }
 }
@@ -85,6 +83,7 @@ export function sanitizeTasks(value: unknown): Record<string, Task> {
         : undefined,
       createdAt: num(raw.createdAt, now),
       updatedAt: num(raw.updatedAt, now),
+      completedAt: typeof raw.completedAt === 'number' ? raw.completedAt : undefined,
     }
   }
   return out
@@ -93,10 +92,8 @@ export function sanitizeTasks(value: unknown): Record<string, Task> {
 function sanitizeFrequency(value: unknown): Habit['frequency'] {
   if (!isRecord(value)) return { type: 'daily' }
   if (value.type === 'weekdays') {
-    const weekdays = Array.isArray(value.weekdays)
-      ? value.weekdays.filter((d): d is number => typeof d === 'number' && d >= 0 && d <= 6)
-      : []
-    return weekdays.length ? ({ type: 'weekdays', weekdays } as Habit['frequency']) : { type: 'daily' }
+    const weekdays = weekdayList(value.weekdays)
+    return weekdays.length ? { type: 'weekdays', weekdays } : { type: 'daily' }
   }
   return { type: 'daily' }
 }
