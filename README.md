@@ -84,3 +84,7 @@ cd src-tauri && cargo test   # 7 tests of backups and holiday data
 [Vazirmatn](https://github.com/rastikerdar/vazirmatn) and [Lalezar](https://github.com/BornaIz/Lalezar) are used under the SIL Open Font License. Holiday data comes from [PersianHoliday](https://github.com/samanzamani/PersianHoliday).
 
 The people, tasks and notes in the pictures are invented.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The fonts and holiday data listed above keep their own terms.

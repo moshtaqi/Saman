@@ -3,7 +3,7 @@ name = "saman"
 version = "1.1.0"
 description = "A Persian-first daily planner for Windows, built around the Jalali calendar"
 authors = ["Mohammad"]
-license = "UNLICENSED"
+license = "MIT"
 edition = "2021"
 rust-version = "1.77.2"
 

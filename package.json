@@ -5,7 +5,7 @@
   "description": "A Persian-first daily planner for Windows, built around the Jalali calendar",
   "author": "Mohammad",
   "copyright": "Copyright © 2026 Mohammad",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
