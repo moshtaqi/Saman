@@ -1,4 +1,4 @@
-# سامان · Saman
+# Saman · سامان
 
 A daily planner for Windows, designed in Persian from the first screen: Jalali dates, right-to-left layout, Iranian holidays, and a date poster that changes every day.
 
