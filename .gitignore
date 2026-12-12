@@ -1,0 +1,16 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+release*/
+src-tauri/target/
+src-tauri/gen/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Local
+*.local
+.claude/
+.impeccable/
+.DS_Store

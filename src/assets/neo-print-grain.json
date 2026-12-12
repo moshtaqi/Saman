@@ -1,0 +1,18 @@
+{
+  "asset": "neo-print-grain.png",
+  "sourceMethod": "Procedurally generated locally for the approved Impeccable dark neo-brutalist redesign; no external stock or copyrighted source image was used.",
+  "promptOrRecipe": "Create a seamless 512 by 512 transparent monochrome print-grain tile: sparse irregular ink flecks, short fibers, dust, light roller noise, no legible marks, no focal subject, and no gradients. Keep the alpha subtle enough for repeated multiply blending over warm bone, acid yellow, cobalt, pink, and mint panels.",
+  "processing": [
+    "Generated as RGBA noise and fleck layers on a transparent canvas",
+    "Balanced density to avoid visible seams at 360px CSS tiling",
+    "Exported losslessly as PNG"
+  ],
+  "dimensions": {
+    "width": 512,
+    "height": 512,
+    "colorMode": "RGBA"
+  },
+  "usage": "Applied by the .print-surface::after layer in src/styles/index.css with repeat, 360px sizing, 0.18 opacity, and multiply blending.",
+  "createdFor": "Saman Persian Planner — approved comp C / Day Stack",
+  "createdOn": "2026-08-28"
+}

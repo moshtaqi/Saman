@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      /*
+        Artwork for the NSIS wizard, rendered in Electron rather than by an SVG
+        rasteriser so the real brand faces are available: Lalezar for the
+        wordmark and Vazirmatn for everything else. A rasteriser without the
+        fonts installed system-wide silently substitutes Tahoma, which is a
+        different product's typography.
+      */
+      @font-face {
+        font-family: 'Lalezar';
+        src: url('../node_modules/@fontsource/lalezar/files/lalezar-arabic-400-normal.woff2') format('woff2');
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: 'Vazirmatn FD';
+        src: url('../node_modules/vazirmatn/misc/Farsi-Digits/fonts/webfonts/Vazirmatn-FD-Black.woff2') format('woff2');
+        font-weight: 900;
+      }
+      @font-face {
+        font-family: 'Vazirmatn FD';
+        src: url('../node_modules/vazirmatn/misc/Farsi-Digits/fonts/webfonts/Vazirmatn-FD-Bold.woff2') format('woff2');
+        font-weight: 700;
+      }
+
+      :root {
+        --ink: #090909;
+        --bone: #f4f0e6;
+        --acid: #e8dc42;
+        --cobalt: #2b46c4;
+        --crimson: #b31347;
+        --mint: #2cc294;
+        --faint: #b5b1a7;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: var(--ink); }
+      body { font-family: 'Vazirmatn FD', Tahoma, sans-serif; -webkit-font-smoothing: antialiased; }
+
+      /* the restrained offset-print grain the rest of the product carries */
+      .grain::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        opacity: 0.07;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      .stage { position: relative; overflow: hidden; background: var(--ink); }
+
+      /* ── sidebar: 164 x 314, the tall panel beside welcome and finish ── */
+      #sidebar {
+        width: 164px;
+        height: 314px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #sidebar .topband { width: 100%; height: 9px; background: var(--acid); flex: none; }
+      #sidebar .plates { position: relative; width: 106px; height: 106px; margin-top: 24px; flex: none; }
+      #sidebar .plate { position: absolute; width: 88px; height: 88px; border: 3px solid var(--ink); }
+      #sidebar .p-cobalt { background: var(--cobalt); left: 0; top: 0; }
+      #sidebar .p-crimson { background: var(--crimson); left: 18px; top: 18px; }
+      #sidebar .p-ink { background: var(--ink); left: 9px; top: 9px; display: grid; place-items: center; }
+      #sidebar .drop { width: 51px; height: 63px; }
+      #sidebar .word {
+        font-family: 'Lalezar', 'Vazirmatn FD', Tahoma, sans-serif;
+        font-size: 52px;
+        line-height: 1;
+        color: var(--bone);
+        margin-top: 22px;
+        letter-spacing: -0.02em;
+        text-shadow: 1.5px 0 var(--crimson), -1.5px 0 var(--cobalt);
+      }
+      #sidebar .tag { font-size: 10px; font-weight: 700; color: var(--faint); margin-top: 8px; }
+      #sidebar .rule { width: 92px; height: 3px; background: var(--bone); margin-top: 16px; }
+      #sidebar .foot { margin-top: auto; width: 100%; }
+      #sidebar .chips { display: flex; gap: 4px; justify-content: center; margin-bottom: 12px; }
+      #sidebar .chip { width: 16px; height: 16px; border: 2px solid var(--ink); }
+      #sidebar .botband { width: 100%; height: 9px; background: var(--acid); }
+
+      /* ── header: 150 x 57, the strip at the top of every interior page ── */
+      #header {
+        width: 150px;
+        height: 57px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 9px;
+        padding: 0 12px;
+      }
+      #header .mini { position: relative; width: 40px; height: 40px; flex: none; }
+      #header .mini .plate { position: absolute; width: 34px; height: 34px; border: 2px solid var(--ink); }
+      #header .mini .p-cobalt { background: var(--cobalt); left: 0; top: 0; }
+      #header .mini .p-crimson { background: var(--crimson); left: 6px; top: 6px; }
+      #header .mini .p-ink { background: var(--ink); left: 3px; top: 3px; display: grid; place-items: center; }
+      #header .drop { width: 19px; height: 24px; }
+      #header .word {
+        font-family: 'Lalezar', 'Vazirmatn FD', Tahoma, sans-serif;
+        font-size: 27px;
+        line-height: 1;
+        color: var(--bone);
+      }
+      #header .edge { position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--acid); }
+    </style>
+  </head>
+  <body>
+    <!-- each stage is captured on its own; the page is never shown to anyone -->
+    <div class="stage grain" id="sidebar">
+      <div class="topband"></div>
+      <div class="plates">
+        <div class="plate p-cobalt"></div>
+        <div class="plate p-crimson"></div>
+        <div class="plate p-ink">
+          <svg class="drop" viewBox="0 0 42 52" fill="none">
+            <path d="M21 2C12.2 13.4 4 23.5 4 34a17 17 0 0 0 34 0C38 23.5 29.8 13.4 21 2Z" fill="#e8dc42" />
+            <path d="M21 16c-4.8 7-8 12-8 17.5a8 8 0 0 0 16 0c0-5.5-3.2-10.5-8-17.5Z" fill="#090909" />
+          </svg>
+        </div>
+      </div>
+      <div class="word">سامان</div>
+      <div class="tag">دفتر عملیات روزانه</div>
+      <div class="rule"></div>
+      <div class="foot">
+        <div class="chips">
+          <span class="chip" style="background: #2b46c4"></span>
+          <span class="chip" style="background: #b31347"></span>
+          <span class="chip" style="background: #2cc294"></span>
+          <span class="chip" style="background: #e8dc42"></span>
+        </div>
+        <div class="botband"></div>
+      </div>
+    </div>
+
+    <div class="stage grain" id="header">
+      <div class="edge"></div>
+      <div class="word">سامان</div>
+      <div class="mini">
+        <div class="plate p-cobalt"></div>
+        <div class="plate p-crimson"></div>
+        <div class="plate p-ink">
+          <svg class="drop" viewBox="0 0 42 52" fill="none">
+            <path d="M21 2C12.2 13.4 4 23.5 4 34a17 17 0 0 0 34 0C38 23.5 29.8 13.4 21 2Z" fill="#e8dc42" />
+            <path d="M21 16c-4.8 7-8 12-8 17.5a8 8 0 0 0 16 0c0-5.5-3.2-10.5-8-17.5Z" fill="#090909" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

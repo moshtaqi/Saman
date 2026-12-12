@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="سامان">
+  <title>سامان</title>
+  <!--
+    The mark, in the app's own language.
+
+    Three squares in mis-registration, the way a colour job comes off an offset
+    press a hair out of line, with the drop from the sidebar mark reversed out of
+    the black plate. Colours are the committed palette exactly — acid #e8dc42,
+    cobalt #2b46c4, crimson #b31347, ink #090909 — so the icon on the taskbar and
+    the interface behind it are the same object.
+
+    Nothing here is thinner than 12px at this size, which is 0.4px at 16px; the
+    offset plates carry the identity at large sizes and simply read as a coloured
+    edge when small. `tray.svg` is the version for 16–24px, where these would mush.
+  -->
+  <rect width="512" height="512" fill="none" />
+
+  <!-- cobalt plate, printed high-left -->
+  <rect x="64" y="64" width="320" height="320" fill="#2b46c4" stroke="#090909" stroke-width="12" />
+  <!-- crimson plate, printed low-right -->
+  <rect x="128" y="128" width="320" height="320" fill="#b31347" stroke="#090909" stroke-width="12" />
+  <!-- the black plate the drop is reversed out of -->
+  <rect x="96" y="96" width="320" height="320" fill="#090909" stroke="#090909" stroke-width="12" />
+
+  <g transform="translate(256 256) scale(4.6) translate(-21 -26.5)">
+    <path d="M21 2C12.2 13.4 4 23.5 4 34a17 17 0 0 0 34 0C38 23.5 29.8 13.4 21 2Z" fill="#e8dc42" />
+    <path d="M21 16c-4.8 7-8 12-8 17.5a8 8 0 0 0 16 0c0-5.5-3.2-10.5-8-17.5Z" fill="#090909" />
+  </g>
+</svg>

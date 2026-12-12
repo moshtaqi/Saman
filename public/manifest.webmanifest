@@ -1,0 +1,19 @@
+{
+  "name": "سامان — برنامه‌ریز فارسی",
+  "short_name": "سامان",
+  "description": "برنامه‌ریز هوشمند ایرانی برای مدیریت زمان، کارها و تمرکز",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
